@@ -1,0 +1,91 @@
+{{/*
+  Link-preview card (1200x627) for the current page, drawn entirely with Hugo's
+  image filters: no image files, no external tools. Colours are read from the
+  theme stylesheet (active palette first, then :root); text comes from site
+  params and the page. Returns an image resource published as og.png next to
+  the page.
+*/}}
+{{- $W := 1200 }}{{ $H := 627 }}
+
+{{- /* Palette */}}
+{{- $css := (resources.Get "css/glasshouse.css").Content }}
+{{- $pal := index (findRE (printf `\[data-palette="%s"\]\{[^}]*\}` (site.Params.palette | default "daybreak")) $css 1) 0 | default "" }}
+{{- $c := dict }}
+{{- $keys := slice "bg" "v" "c" "blob1" "blob2" "blob3" "text" "muted" "soft" }}
+{{- range $k := $keys }}
+  {{- $re := printf `--%s:\s*(#[0-9a-fA-F]{6})\b` $k }}
+  {{- with findRESubmatch $re $pal 1 | default (findRESubmatch $re $css 1) }}{{ $c = merge $c (dict $k (index . 0 1)) }}{{ end }}
+{{- end }}
+{{- if ne (len $c) (len $keys) }}{{ errorf "og-image.html: could not read all colours (%v) from css/glasshouse.css" $keys }}{{ end }}
+
+{{- /* Every shape starts from one transparent pixel, grown with images.Padding. */}}
+{{- $px := resources.FromString "og/px.png" (base64Decode "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=") }}
+
+{{- /* Background: base colour and three soft blobs, like the page. */}}
+{{- $bg := $px.Filter (images.Padding 0 (sub $W 1) (sub $H 1) 0 $c.bg) }}
+{{- $b1 := $px.Filter (images.Padding 0 459 459 0 $c.blob1) (images.Padding 200 200 200 200 "#00000000") (images.GaussianBlur 100) }}
+{{- $b2 := $px.Filter (images.Padding 0 419 419 0 $c.blob2) (images.Padding 200 200 200 200 "#00000000") (images.GaussianBlur 100) }}
+{{- $b3 := $px.Filter (images.Padding 0 359 359 0 $c.blob3) (images.Padding 200 200 200 200 "#00000000") (images.GaussianBlur 100) (images.Opacity 0.75) }}
+{{- $bg = $bg.Filter (images.Overlay $b1 -360 -460) (images.Overlay $b2 760 200) (images.Overlay $b3 180 230) (images.Overlay $b3 640 -420) }}
+
+{{- /* Centred glass panel: the background behind it, blurred and tinted white, over a soft drop shadow. */}}
+{{- $PX := 64 }}{{ $PY := 60 }}{{ $PW := sub $W (mul 2 $PX) }}{{ $PH := sub $H (mul 2 $PY) }}
+{{- $shadow := $px.Filter (images.Padding 0 (sub $PW 61) (sub $PH 41) 0 $c.text) (images.Padding 40 40 40 40 "#00000000") (images.GaussianBlur 28) (images.Opacity 0.16) }}
+{{- $tint := $px.Filter (images.Padding 0 (sub $PW 1) (sub $PH 1) 0 "#ffffff") (images.Opacity 0.62) }}
+{{- $glass := ($bg.Crop (printf "%dx%d Center" $PW $PH)).Filter (images.GaussianBlur 22) (images.Overlay $tint 0 0) }}
+{{- $bg = $bg.Filter (images.Overlay $shadow (add $PX -10) (add $PY 34)) (images.Overlay $glass $PX $PY) }}
+
+{{- /* Text layer: transparent canvas `w` wide (Hugo wraps text at its edge), optional faux bold. */}}
+{{- define "partials/inline/og-text.html" }}
+  {{- $layer := .px.Filter (images.Padding 0 (sub .w 1) (sub .h 1) 0 "#00000000") }}
+  {{- $f := slice }}
+  {{- range $dx := seq 0 (.bold | default 0) }}
+    {{- $f = $f | append (images.Text $.text (dict "color" $.color "size" $.size "x" $dx "y" 0 "linespacing" ($.spacing | default 0))) }}
+  {{- end }}
+  {{- return images.Filter $f $layer }}
+{{- end }}
+
+{{- /* Rough line count for Hugo's default font (Go Regular, ~0.53em per character).
+     Text layers are only as tall as this estimate, so every text below is also
+     truncated to fit its line limit; nothing gets cut off without an ellipsis. */}}
+{{- define "partials/inline/og-lines.html" }}
+  {{- $perLine := math.Max 1 (math.Floor (div (float .w) (mul (float .size) 0.53))) }}
+  {{- return int (math.Ceil (div (float (strings.RuneCount .text)) $perLine)) }}
+{{- end }}
+
+{{- $X := add $PX 72 }}{{ $TW := sub $PW 144 }}
+{{- $img := $bg }}
+{{- $isHome := .IsHome }}
+{{- $head := cond $isHome site.Title (.Title | plainify) | truncate 50 | htmlUnescape }}
+{{- $hsize := cond $isHome 96 (cond (gt (strings.RuneCount $head) 26) 58 72) }}
+{{- $hLH := add $hsize 12 }}
+{{- $hLines := int (math.Min 2 (partial "inline/og-lines.html" (dict "text" $head "w" $TW "size" $hsize))) }}
+{{- $tag := cond $isHome (site.Params.tagline | default "") "" | plainify | truncate 90 | htmlUnescape }}
+{{- $tLines := cond (ne $tag "") (int (math.Min 2 (partial "inline/og-lines.html" (dict "text" $tag "w" $TW "size" 31)))) 0 }}
+{{- $desc := .Description | default site.Params.description | plainify | truncate 150 | htmlUnescape }}
+{{- $dLines := int (math.Min 3 (partial "inline/og-lines.html" (dict "text" $desc "w" (sub $TW 120) "size" 27))) }}
+
+{{- /* Inner pages carry the site name above the title. */}}
+{{- $kicker := cond $isHome "" site.Title }}
+{{- $blockH := add (cond (ne $kicker "") 56 0) (mul $hLines $hLH) (cond (ne $tag "") (add 18 (mul $tLines 42)) 0) (cond (ne $desc "") (add 38 (mul $dLines 42)) 0) }}
+{{- $y := add $PY (div (sub $PH $blockH) 2) }}
+
+{{- with $kicker }}
+  {{- $img = $img.Filter (images.Overlay (partial "inline/og-text.html" (dict "px" $px "text" . "w" $TW "h" 40 "size" 28 "color" $c.muted)) $X $y) }}
+  {{- $y = add $y 56 }}
+{{- end }}
+{{- $img = $img.Filter (images.Overlay (partial "inline/og-text.html" (dict "px" $px "text" $head "w" $TW "h" (mul $hLines $hLH) "size" $hsize "color" $c.text "bold" 1 "spacing" 12)) $X $y) }}
+{{- $y = add $y (mul $hLines $hLH) }}
+{{- with $tag }}
+  {{- $y = add $y 18 }}
+  {{- $img = $img.Filter (images.Overlay (partial "inline/og-text.html" (dict "px" $px "text" . "w" $TW "h" (mul $tLines 42) "size" 31 "color" $c.muted)) $X $y) }}
+  {{- $y = add $y (mul $tLines 42) }}
+{{- end }}
+{{- with $desc }}
+  {{- $y = add $y 38 }}
+  {{- $rule := $px.Filter (images.Padding 0 3 (sub (mul $dLines 42) 9) 0 $c.v) }}
+  {{- $img = $img.Filter (images.Overlay $rule $X (add $y 4)) (images.Overlay (partial "inline/og-text.html" (dict "px" $px "text" . "w" (sub $TW 120) "h" (mul $dLines 42) "size" 27 "color" $c.soft "spacing" 10)) (add $X 24) $y) }}
+{{- end }}
+
+{{- $img = $img | resources.Copy (path.Join .RelPermalink "og.png") }}
+{{- return $img }}
