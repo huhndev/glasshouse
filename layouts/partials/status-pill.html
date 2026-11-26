@@ -1,6 +1,7 @@
+{{- /* The group is the site's own domain, its name without "www.", unless params.status.group names another. */ -}}
 {{- $base := site.Params.status.base -}}
-{{- $slug := site.Params.status.slug -}}
-<a class="status-pill" id="statusPill" data-state="loading" data-base="{{ $base }}" data-slug="{{ $slug }}" href="{{ $base }}/status/{{ $slug }}" title="Service status">
+{{- $group := site.Params.status.group | default (replaceRE `^www\.` "" (urls.Parse site.BaseURL).Hostname) -}}
+<a class="status-pill" id="statusPill" data-state="loading" data-base="{{ $base }}" data-group="{{ $group }}" href="{{ $base }}/" title="Service status">
   <span class="sdot" aria-hidden="true"></span>
   <span class="stext">Status</span>
 </a>

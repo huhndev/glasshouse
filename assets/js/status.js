@@ -1,11 +1,12 @@
-// Live status from Uptime Kuma, re-checked every 60 seconds.
-// Base URL and slug are read from the status pill's data attributes.
+// Live status from Gatus, re-checked every 60 seconds: operational while the
+// newest result of every check in the site's group passed. Gatus's address
+// and the group are read from the status pill's data attributes.
 (function () {
   var pill = document.getElementById('statusPill');
   if (!pill) return;
 
   var BASE = pill.getAttribute('data-base') || '';
-  var SLUG = pill.getAttribute('data-slug') || '';
+  var GROUP = pill.getAttribute('data-group') || '';
   var INTERVAL = 60000;
 
   var stext = pill.querySelector('.stext');
@@ -15,26 +16,26 @@
     if (stext) stext.textContent = label;
   }
 
-  function evaluate(data) {
-    var list = data && data.heartbeatList ? data.heartbeatList : {};
-    var ids = Object.keys(list);
+  function evaluate(endpoints) {
     var seen = false, problem = false;
-    ids.forEach(function (id) {
-      var beats = list[id];
-      if (beats && beats.length) {
-        seen = true;
-        if (beats[beats.length - 1].status !== 1) problem = true;
-      }
+    (Array.isArray(endpoints) ? endpoints : []).forEach(function (endpoint) {
+      if (endpoint.group !== GROUP) return;
+      var results = endpoint.results || [];
+      if (!results.length) return;
+      seen = true;
+      // Gatus lists the results oldest first.
+      if (!results[results.length - 1].success) problem = true;
     });
     if (!seen) return 'unknown';
     return problem ? 'degraded' : 'ok';
   }
 
   function check() {
-    if (!BASE || !SLUG) return;
+    if (!BASE || !GROUP) return;
     var ctrl = new AbortController();
     var timer = setTimeout(function () { ctrl.abort(); }, 6000);
-    fetch(BASE + '/api/status-page/heartbeat/' + SLUG, {
+    // The newest result of each check is all the pill needs.
+    fetch(BASE + '/api/v1/endpoints/statuses?pageSize=1', {
       signal: ctrl.signal,
       headers: { 'Accept': 'application/json' },
       cache: 'no-store'
