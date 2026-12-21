@@ -1,7 +1,7 @@
 /* huhn.dev house style · v1.0.0 · https://github.com/huhndev/house-style
    Shared by floodlight, glasshouse, cv.huhn.dev and kreuzwortrace, each with a copy of this file.
-   Never edit a copy. Change this file, raise the version in the line above, merge, and tag the commit
-   with that version (v1.0.0); every site then gets a pull request with the new copy within a week.
+   Never edit a copy. Change this file, raise the version in the line above, and copy it unchanged
+   into all four, so every copy names the version it is.
    Raise the major version when a site has to change too (a token renamed or removed), else minor or patch.
    Palette "desk": paper and desk neutrals from the CV, one accent per site.
    Each site maps its own tokens onto --hd-bg, --hd-ink, --hd-muted, --hd-accent (accent safe for text),
