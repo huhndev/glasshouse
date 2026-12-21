@@ -1,0 +1,46 @@
+/* huhn.dev house style · v1.0.0 · https://github.com/huhndev/house-style
+   Do not edit this copy: change it in huhndev/house-style and update every site to the new version.
+   Palette "desk": paper and desk neutrals from the CV, one accent per site.
+   Each site maps its own tokens onto --hd-bg, --hd-ink, --hd-muted, --hd-accent (accent safe for text),
+   --hd-fill (accent as a fill), --hd-on-fill (text on that fill) and optionally --hd-bar (the label bar). */
+:root{
+  --hd-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,"Liberation Mono",monospace;
+  --hd-sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --hd-r-sm:4px; --hd-r-md:8px; --hd-r-lg:12px; --hd-r-pill:999px;
+  --hd-ease:cubic-bezier(.2,.8,.2,1);
+  --hd-label-size:.72rem; --hd-label-track:.18em;
+
+  /* paper (light) */
+  --hd-paper:#F6F1E7; --hd-paper-surface:#FFFDF8; --hd-paper-raised:#EFE8D8;
+  --hd-paper-ink:#1F1D1A; --hd-paper-ink-2:#3B3731; --hd-paper-muted:#6B6458; --hd-paper-faint:#9A9080;
+  /* desk (dark) */
+  --hd-desk:#1F1D1A; --hd-desk-surface:#2A2724; --hd-desk-raised:#3B3731;
+  --hd-desk-ink:#EFE8D8; --hd-desk-ink-2:#D6CDBA; --hd-desk-muted:#A59D8C; --hd-desk-faint:#7A7264;
+  /* status: on paper / on desk */
+  --hd-up:#3F7D4E; --hd-up-desk:#8BC79A;
+  --hd-degraded:#946414; --hd-degraded-desk:#E8B860;
+  --hd-down:#A33B2E; --hd-down-desk:#E8907F;
+  /* accents: fill, and text on paper (on desk the fill itself is text-safe) */
+  --hd-yellow:#FFD640; --hd-yellow-text:#1F1D1A;   /* huhn.dev, cv: on paper a highlighter, text stays ink */
+  --hd-sage:#B0C47E;   --hd-sage-text:#4E6630;     /* henhouse.im */
+  --hd-blue:#A6BFD1;   --hd-blue-text:#3C5C74;     /* as215236.net */
+  --hd-amber:#E8A84A;  --hd-amber-text:#85571A;    /* kreuzwortrace */
+}
+
+/* Keyboard focus, and the main button of every site: the same ring. */
+:focus-visible{outline:2px solid var(--hd-accent);outline-offset:3px}
+.hd-ring{outline:2px solid var(--hd-accent);outline-offset:3px}
+::selection{background:var(--hd-fill);color:var(--hd-on-fill)}
+
+/* Label: mono, uppercase, spaced out. With .hd-bar: an accent bar in front. */
+.hd-label{font-family:var(--hd-mono);font-size:var(--hd-label-size);font-weight:500;letter-spacing:var(--hd-label-track);text-transform:uppercase;color:var(--hd-muted)}
+.hd-bar::before{content:"";display:inline-block;flex:none;width:1.1rem;height:2px;margin-right:.55rem;vertical-align:middle;border-radius:2px;background:var(--hd-bar,var(--hd-accent))}
+
+/* Signature footer: "run by Huhn since YEAR". */
+.hd-foot{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .6rem;line-height:1.6}
+.hd-foot a{color:var(--hd-ink);text-decoration:none;transition:color .15s var(--hd-ease)}
+.hd-foot a:hover{color:var(--hd-accent)}
+
+/* 404 */
+.hd-404 h1,.hd-404 h2{margin:.55rem 0 0}
+.hd-404 p{margin:.6rem 0 0;color:var(--hd-muted)}

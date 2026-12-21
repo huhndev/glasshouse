@@ -1,6 +1,6 @@
 <div class="cta">
   {{- with site.Params.primary }}
-  <a class="btn btn-primary" href="{{ .href }}"{{ if .newTab }} target="_blank" rel="noopener"{{ end }}>
+  <a class="btn btn-primary hd-ring" href="{{ .href }}"{{ if .newTab }} target="_blank" rel="noopener"{{ end }}>
     {{- with .icon }}{{ partial "icon.html" . }}{{ end }}
     {{ .label }}
   </a>

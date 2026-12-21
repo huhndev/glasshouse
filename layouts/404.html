@@ -1,0 +1,10 @@
+{{ define "main" }}
+    <div class="nf hd-404">
+      <p class="hd-label hd-bar">404</p>
+      <h2>Nothing here.</h2>
+      <p>This page does not exist, or not any more.</p>
+    </div>
+    <div class="cta">
+      <a class="btn btn-primary hd-ring" href="{{ "/" | relURL }}">Back to {{ site.Title }}</a>
+    </div>
+{{ end }}

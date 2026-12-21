@@ -1,4 +1,4 @@
-{{- $title := cond .IsHome site.Title (printf "%s | %s" .Title site.Title) -}}
+{{- $title := cond .IsHome site.Title (printf "%s · %s" .Title site.Title) -}}
 {{- $desc := .Description | default site.Params.description -}}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24,5 +24,12 @@
 {{- end }}
 <title>{{ $title }}</title>
 <link rel="canonical" href="{{ .Permalink }}">
-{{- $css := resources.Get "css/glasshouse.css" | minify | fingerprint }}
+{{- /* Tab icon: assets/icon.svg of the site, assets/icon.png (180x180) for home screens. */}}
+{{- with resources.Get "icon.svg" }}
+<link rel="icon" type="image/svg+xml" href="{{ (. | fingerprint).RelPermalink }}">
+{{- end }}
+{{- with resources.Get "icon.png" }}
+<link rel="apple-touch-icon" href="{{ (. | fingerprint).RelPermalink }}">
+{{- end }}
+{{- $css := slice (resources.Get "css/house-style.css") (resources.Get "css/glasshouse.css") | resources.Concat "css/glasshouse.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">

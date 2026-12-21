@@ -15,7 +15,7 @@
       {{- else }}
       <h1><a href="{{ "/" | relURL }}">{{ site.Title }}</a></h1>
       {{- end }}
-      {{ partial "status-pill.html" . }}
+      {{ if ne .Kind "404" }}{{ partial "status-pill.html" . }}{{ end }}
     </div>
     {{ block "main" . }}{{ end }}
     {{ partial "footer.html" . }}
