@@ -1,4 +1,4 @@
-{{- $title := cond .IsHome site.Title (printf "%s · %s" .Title site.Title) -}}
+{{- $title := cond .IsHome site.Title (printf "%s · %s" (cond (eq .Kind "404") "Not found" .Title) site.Title) -}}
 {{- $desc := .Description | default site.Params.description -}}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
